@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="resonance"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_resonance_short"
+        android:shortcutLongLabel="@string/shortcut_resonance_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.zoe.aza.terminal"
+            android:targetClass="com.zoe.aza.terminal.MainActivity"
+            android:data="zoe://aza/route?tab=resonance">
+            <extra android:name="aza_route" android:value="\?tab=resonance" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="breadth"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_breadth_short"
+        android:shortcutLongLabel="@string/shortcut_breadth_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.zoe.aza.terminal"
+            android:targetClass="com.zoe.aza.terminal.MainActivity"
+            android:data="zoe://aza/route?tab=breadth">
+            <extra android:name="aza_route" android:value="\?tab=breadth" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="antigravity"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_antigravity_short"
+        android:shortcutLongLabel="@string/shortcut_antigravity_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.zoe.aza.terminal"
+            android:targetClass="com.zoe.aza.terminal.MainActivity"
+            android:data="zoe://aza/route?mode=antigravity">
+            <extra android:name="aza_route" android:value="\?mode=antigravity" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shell"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_shell_short"
+        android:shortcutLongLabel="@string/shortcut_shell_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.zoe.aza.terminal"
+            android:targetClass="com.zoe.aza.terminal.MainActivity"
+            android:data="zoe://aza/route?mode=terminal">
+            <extra android:name="aza_route" android:value="\?mode=terminal" />
+        </intent>
+    </shortcut>
+</shortcuts>

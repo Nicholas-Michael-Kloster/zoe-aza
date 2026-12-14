@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0b111b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Creative Intelligence (Zoe) · AZA Terminal</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/vendor/xterm.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Status Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/icon.svg" alt="Zoe AZA" />
+        <span class="brand-title">ZOE · AZA</span>
+        <button id="live-pill" class="live-pill" title="Open Ablation Cockpit">
+          <span id="conn-dot" class="live-dot"></span>
+          <span id="ram-pill">RAM --%</span>
+        </button>
+        <button id="btn-connect-vm" type="button" class="pill-btn green" hidden>⚡ Connect VM</button>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-font-dec" class="icon-btn" title="Smaller font">A-</button>
+        <button id="btn-font-inc" class="icon-btn" title="Larger font">A+</button>
+        <button id="btn-macros" class="icon-btn" title="Toggle Quick Macros">⚡</button>
+        <button id="btn-haptics-toggle" class="icon-btn" title="Haptics On/Off" aria-pressed="true">📳</button>
+        <button id="btn-new-modal" class="icon-btn" title="New Session">+</button>
+      </div>
+    </header>
+
+    <!-- Primary 4-Mode Navigation -->
+    <nav class="mode-bar" aria-label="Primary modes">
+      <button class="mode-btn active" data-mode="terminal">&gt;_ Shell</button>
+      <button class="mode-btn" data-mode="antigravity">✦ Antigravity</button>
+      <button class="mode-btn" data-mode="zoe">◉ Zoe</button>
+      <button class="mode-btn" data-mode="ablation">◈ Ablation</button>
+    </nav>
+
+    <!-- Main Views -->
+    <main class="views">
+      <!-- Shared Terminal + Antigravity PTY View -->
+      <section id="view-terminal" class="view active">
+        <div id="tab-strip" class="tab-strip"></div>
+
+        <!-- Antigravity Launcher Strip (visible in Antigravity mode) -->
+        <div id="agy-bar" class="agy-bar">
+          <button id="agy-new" class="pill-btn primary">+ New agy</button>
+          <button id="agy-continue" class="pill-btn primary">↻ Continue (-c)</button>
+          <button id="agy-zoe-pty" class="pill-btn zoe">◉ Zoe Live PTY</button>
+          <select id="agy-conv-select" class="pill-btn" aria-label="Resume Antigravity conversation">
+            <option value="">Resume conversation…</option>
+          </select>
+        </div>
+
+        <!-- Full xterm.js PTY Viewport -->
+        <div id="term-wrap" class="term-wrap">
+          <div id="xterm-host"></div>
+        </div>
+
+        <!-- Collapsible Recent Uploads Drawer -->
+        <div id="shell-uploads-drawer" class="uploads-drawer" hidden></div>
+
+        <!-- Collapsible Quick Macros Strip -->
+        <div id="macro-strip" class="macro-strip">
+          <button class="macro-chip" data-cmd="nextos hud&#13;">nextos hud</button>
+          <button class="macro-chip" data-cmd="nextos ablate&#13;">nextos ablate</button>
+          <button class="macro-chip" data-cmd="nextos radar&#13;">nextos radar</button>
+          <button class="macro-chip" data-cmd="nextos optimize&#13;">nextos optimize</button>
+          <button class="macro-chip" data-cmd="nextos update&#13;">nextos update</button>
+          <button class="macro-chip" data-cmd="agy&#13;">agy</button>
+          <button class="macro-chip" data-cmd="agy -c&#13;">agy -c</button>
+          <button class="macro-chip" data-cmd="nextos bench vs&#13;">bench vs</button>
+          <button class="macro-chip" data-cmd="nextos demo&#13;">demo 60fps</button>
+          <button class="macro-chip" data-cmd="nextos poem list&#13;">poems</button>
+          <button class="macro-chip" data-cmd="clear&#13;">clear</button>
+        </div>
+
+        <!-- Phone Extra-Keys Bar -->
+        <div id="extra-keys" class="extra-keys">
+          <button class="ek-btn" data-seq="&#27;">ESC</button>
+          <button class="ek-btn" data-seq="&#9;">TAB</button>
+          <button id="ek-ctrl" class="ek-btn" data-mod="ctrl">CTRL</button>
+          <button id="ek-alt" class="ek-btn" data-mod="alt">ALT</button>
+          <button class="ek-btn" data-seq="&#27;[A">↑</button>
+          <button class="ek-btn" data-seq="&#27;[B">↓</button>
+          <button class="ek-btn" data-seq="&#27;[D">←</button>
+          <button class="ek-btn" data-seq="&#27;[C">→</button>
+          <button class="ek-btn danger" data-seq="&#3;">^C</button>
+          <button class="ek-btn" data-seq="&#4;">^D</button>
+          <button class="ek-btn" data-seq="&#12;">^L</button>
+          <button class="ek-btn" data-seq="|">|</button>
+          <button class="ek-btn" data-seq="/">/</button>
+          <button class="ek-btn" data-seq="~">~</button>
+          <button class="ek-btn" data-seq="-">-</button>
+          <button id="ek-paste" class="ek-btn">PASTE</button>
+          <button id="btn-shell-uploads" type="button" class="ek-btn" title="Recent uploaded images (@/home/droid/uploads)">📎</button>
+        </div>
+      </section>
+
+      <!-- Creative Intelligence (Zoe) Studio View -->
+      <section id="view-zoe" class="view">
+        <div class="zoe-layout">
+          <div class="zoe-header">
+            <div class="zoe-identity">
+              <div class="zoe-orb"></div>
+              <div>
+                <div class="zoe-title-main">Creative Intelligence · Zoe</div>
+                <div class="zoe-sub">Antigravity + Poetry Studio + NextOS Lab · /home/droid</div>
+              </div>
+            </div>
+            <div class="zoe-head-actions">
+              <button id="btn-zoe-open-pty" class="pill-btn primary">Live PTY</button>
+              <button id="btn-zoe-clear" class="pill-btn">Clear</button>
+            </div>
+          </div>
+
+          <!-- Studio Sub-tabs -->
+          <div id="zoe-subtabs" class="zoe-subtabs" role="tablist" aria-label="Zoe Studio sections">
+            <button class="subtab-btn active" data-subtab="chat">💬 Chat</button>
+            <button class="subtab-btn" data-subtab="atelier">✍ Atelier</button>
+            <button class="subtab-btn" data-subtab="lab">✦ Lab</button>
+            <button class="subtab-btn" data-subtab="breadth">◈ A_τ</button>
+            <button class="subtab-btn" data-subtab="notes">📌 Notes</button>
+            <button class="subtab-btn" data-subtab="resonance">♪ Resonance</button>
+            <button class="subtab-btn" data-subtab="flow">🎬 Flow</button>
+          </div>
+
+          <!-- Subview 1: Streaming Creative Intelligence Chat -->
+          <div id="zoe-subview-chat" class="zoe-subview active">
+            <div class="zoe-chips">
+              <button class="pill-btn spark" data-zoe-lens="poet" data-zoe-prompt="Write a concise haiku or 4-line poem inspired by our live NextOS telemetry and lean pocket Linux hardware.">✦ Telemetry Haiku</button>
+              <button class="pill-btn spark" data-zoe-lens="alchemist" data-zoe-prompt="Check our live NextOS telemetry and tell me if anything looks tight or worth tuning.">⚙ System Check</button>
+              <button class="pill-btn spark" data-zoe-lens="companion" data-zoe-prompt="Summarize what files and projects we have in /home/droid right now.">📁 Workspace Tour</button>
+              <button class="pill-btn spark" data-zoe-lens="poet" data-zoe-prompt="Let's co-write a short poem for /home/droid/poems about signal, silicon, and night coding. Give me a fresh 6-line draft.">✍ Co-write Poem</button>
+              <button class="pill-btn spark" data-zoe-lens="alchemist" data-zoe-prompt="Give me a practical command to benchmark a Python or C task inside a 64 MiB NextOS cgroup cage.">🧪 64M Cage Idea</button>
+              <button class="pill-btn spark" data-zoe-lens="demoscene" data-zoe-prompt="Explain how to push 60 FPS terminal plasma or torus math in C on ARM64 with nextos-demo.">⚡ Demoscene Math</button>
+            </div>
+
+            <div id="zoe-messages" class="zoe-messages"></div>
+
+            <div id="zoe-uploads-bar" class="uploads-bar" hidden></div>
+
+            <form id="zoe-form" class="zoe-composer">
+              <div class="zoe-controls">
+                <label class="ctrl-item">
+                  Lens
+                  <select id="zoe-lens" class="small-select">
+                    <option value="companion">Companion</option>
+                    <option value="poet">Poet &amp; Lyricist</option>
+                    <option value="alchemist">Systems Alchemist</option>
+                    <option value="demoscene">Demoscene Hacker</option>
+                    <option value="storyteller">Storyteller</option>
+                  </select>
+                </label>
+                <label class="ctrl-item">
+                  Model
+                  <select id="zoe-model" class="small-select">
+                    <option value="">Default</option>
+                  </select>
+                </label>
+                <label class="ctrl-item">
+                  Effort
+                  <select id="zoe-effort" class="small-select">
+                    <option value="low">low</option>
+                    <option value="medium" selected>medium</option>
+                    <option value="high">high</option>
+                    <option value="xhigh">xhigh</option>
+                    <option value="max">max</option>
+                  </select>
+                </label>
+                <label class="ctrl-check">
+                  <input id="zoe-include-tel" type="checkbox" checked />
+                  Telemetry
+                </label>
+              </div>
+              <div class="zoe-input-row">
+                <button id="btn-zoe-uploads" type="button" class="pill-btn" title="Insert uploaded image @path">📎 @img</button>
+                <input id="zoe-input" class="text-input" placeholder="Ask Creative Intelligence (Zoe)…" autocomplete="off" />
+                <button id="zoe-stop" class="stop-btn" type="button" hidden>■ Stop</button>
+                <button id="zoe-send" class="send-btn" type="submit">Send</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Subview 2: Poetry & Zine Atelier (/home/droid/poems) -->
+          <div id="zoe-subview-atelier" class="zoe-subview">
+            <div class="subview-scroll">
+              <div class="card atelier-bar">
+                <div class="atelier-stats">
+                  <span id="zoe-atelier-streak" class="chip ok">Streak 0d</span>
+                  <span id="zoe-atelier-words" class="chip">0 words</span>
+                </div>
+                <div class="atelier-actions">
+                  <button id="zoe-poem-new" class="pill-btn">+ New Poem</button>
+                  <button id="zoe-poem-publish" class="pill-btn green">Publish &amp; View Zine</button>
+                </div>
+              </div>
+
+              <div class="atelier-grid">
+                <div class="card">
+                  <div class="card-head">
+                    <span class="card-title">Archive (/home/droid/poems)</span>
+                    <span id="zoe-poem-count" class="chip">0</span>
+                  </div>
+                  <div id="zoe-poem-list" class="poem-list"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <span class="card-title">Composer &amp; Reader</span>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <button id="zoe-poem-remix" class="pill-btn zoe">✦ Ask Zoe to Remix</button>
+                      <button id="zoe-poem-del" class="pill-btn danger-outline">Delete</button>
+                    </div>
+                  </div>
+                  <input id="zoe-poem-title" class="small-input" placeholder="Poem title…" style="margin-bottom:8px;" />
+                  <textarea id="zoe-poem-body" class="poem-textarea" rows="8" placeholder="Write verse here… Live cadence &amp; syllable bars update as you type."></textarea>
+                  <div class="atelier-save-row">
+                    <span id="zoe-poem-file-label" class="muted-mono">New draft</span>
+                    <button id="zoe-poem-save" class="pill-btn primary">Save Poem</button>
+                  </div>
+                  <div id="zoe-poem-remix-box" class="remix-box" hidden></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <span class="card-title">Cadence &amp; Syllable Meter</span>
+                    <span id="zoe-poem-stats" class="chip">0% vocab</span>
+                  </div>
+                  <div id="zoe-poem-meter" class="meter-box"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subview 3: Generative Visual & WebAudio Lab -->
+          <div id="zoe-subview-lab" class="zoe-subview">
+            <div class="subview-scroll">
+              <!-- Generative Canvas -->
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Pocket Demoscene Canvas</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span id="zoe-canvas-fps" class="chip">-- FPS</span>
+                    <select id="zoe-canvas-scene" class="small-select">
+                      <option value="plasma">Plasma</option>
+                      <option value="torus">3D Torus / Lissajous</option>
+                      <option value="starfield">Hyperspace Starfield</option>
+                      <option value="life">Game of Life (Tap to paint)</option>
+                    </select>
+                  </div>
+                </div>
+                <canvas id="zoe-canvas" class="lab-canvas" width="480" height="240"></canvas>
+                <div class="lab-btn-row">
+                  <button id="zoe-canvas-toggle" class="pill-btn primary">Pause</button>
+                  <button id="zoe-canvas-clear" class="pill-btn">Reset / Seed</button>
+                  <button id="zoe-lab-export-note" class="pill-btn zoe">Export Frame to Note</button>
+                </div>
+              </div>
+
+              <!-- Pocket Telemetry Synth (WebAudio API) -->
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Pocket Telemetry Synth (WebAudio)</span>
+                  <button id="zoe-synth-toggle" class="pill-btn green">▶ Start Synth</button>
+                </div>
+                <div class="synth-controls">
+                  <label class="ctrl-item">
+                    Wave
+                    <select id="zoe-synth-wave" class="small-select">
+                      <option value="triangle">triangle</option>
+                      <option value="sine">sine</option>
+                      <option value="sawtooth">sawtooth</option>
+                      <option value="square">square</option>
+                    </select>
+                  </label>
+                  <label class="ctrl-item">
+                    BPM <span id="zoe-synth-bpm-val" class="muted-mono">112</span>
+                    <input id="zoe-synth-bpm" type="range" min="60" max="180" value="112" />
+                  </label>
+                  <label class="ctrl-check">
+                    <input id="zoe-synth-tel-mod" type="checkbox" checked />
+                    Modulate from Live NextOS Telemetry
+                  </label>
+                </div>
+                <div id="zoe-synth-steps" class="synth-steps" aria-label="8-step sequencer"></div>
+              </div>
+
+              <!-- Machine Portrait & Native C Demo Bridge -->
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Machine Portrait &amp; Native C 60fps Bridge</span>
+                </div>
+                <div class="lab-btn-row" style="margin-bottom:8px;">
+                  <button id="zoe-lab-portrait" class="pill-btn zoe">✦ Generate Machine Portrait SVG</button>
+                  <button id="zoe-lab-native-demo" class="pill-btn primary">▶ Launch Native C 60fps Demo (PTY)</button>
+                  <button id="zoe-lab-bench-demo" class="pill-btn green">⚡ Benchmark Native C Demo</button>
+                </div>
+                <div id="zoe-portrait-preview" class="portrait-preview" hidden></div>
+                <pre id="zoe-lab-bench-out" class="ablate-log" style="min-height:0;max-height:180px;" hidden></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subview 4: Bounded Creative Breadth A_τ(p) Explorer -->
+          <div id="zoe-subview-breadth" class="zoe-subview">
+            <div class="subview-scroll">
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Accessible Volume · A_τ(p) Explorer</span>
+                  <span id="zoe-breadth-regime" class="breadth-regime-badge optimal_breadth">Optimal Breadth</span>
+                </div>
+                <div id="zoe-breadth-equation" class="breadth-equation" role="math" aria-label="A_τ(p) = |{x ∈ X : p(x) > τ}| = ∑_{x ∈ X} 𝟏[p(x) > τ], 𝒦_φ(p) = ∫₀¹ φ'(τ) A_τ(p) dτ">
+                  <span class="eq-clause" aria-hidden="true"><var>A</var><sub><var>τ</var></sub>(<var>p</var>) = |{<var>x</var> ∈ <var>X</var> : <var>p</var>(<var>x</var>) &gt; <var>τ</var>}| = <span class="eq-sum"><span class="eq-op">∑</span><sub><var>x</var>∈<var>X</var></sub></span> <strong class="eq-ind">𝟏</strong>[<var>p</var>(<var>x</var>) &gt; <var>τ</var>]<span class="eq-comma">,</span></span>
+                  <span class="eq-clause" aria-hidden="true"><span class="eq-cal">𝒦</span><sub><var>φ</var></sub>(<var>p</var>) = <span class="eq-int"><span class="eq-int-sym">∫</span><span class="eq-int-limits"><sup>1</sup><sub>0</sub></span></span> <var>φ</var>′(<var>τ</var>)&#8201;<var>A</var><sub><var>τ</var></sub>(<var>p</var>)&#8201;<span class="eq-diff">d</span><var>τ</var></span>
+                </div>
+                <div class="breadth-controls">
+                  <input id="zoe-breadth-prompt" class="small-input" placeholder="Seed prompt to diverge across distinct angles…" autocomplete="off" />
+                  <div class="breadth-select-row">
+                    <label class="ctrl-item">
+                      Lens
+                      <select id="zoe-breadth-lens" class="small-select">
+                        <option value="companion">Companion</option>
+                        <option value="poet" selected>Poet</option>
+                        <option value="alchemist">Alchemist</option>
+                        <option value="demoscene">Demoscene</option>
+                        <option value="storyteller">Storyteller</option>
+                      </select>
+                    </label>
+                    <label class="ctrl-item">
+                      K
+                      <select id="zoe-breadth-k" class="small-select">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5" selected>5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                      </select>
+                    </label>
+                    <label class="ctrl-item">
+                      Engine
+                      <select id="zoe-breadth-mode" class="small-select">
+                        <option value="local" selected>Local Fast</option>
+                        <option value="agy">Zoe AI (agy)</option>
+                        <option value="auto">Auto (AI → Local)</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="breadth-btn-row">
+                    <button id="zoe-breadth-run" type="button" class="pill-btn zoe">◈ Diverge &amp; Score</button>
+                    <button id="zoe-breadth-stop" type="button" class="stop-btn" hidden>■ Stop</button>
+                    <button id="zoe-breadth-demo" type="button" class="pill-btn primary">Load Demo</button>
+                    <button id="zoe-breadth-synth" type="button" class="pill-btn green" disabled>✦ Synthesize Survivors</button>
+                  </div>
+                  <div id="zoe-breadth-status" class="muted-mono" hidden></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Threshold τ &amp; Fast-Map Crossover</span>
+                  <span class="muted-mono">τ = <strong id="zoe-breadth-tau-val">0.15</strong></span>
+                </div>
+                <div class="breadth-slider-row">
+                  <span class="muted-mono">0.05</span>
+                  <input id="zoe-breadth-tau" type="range" min="0.05" max="0.50" step="0.01" value="0.15" aria-label="Threshold tau" />
+                  <span class="muted-mono">0.50</span>
+                </div>
+                <div id="zoe-breadth-readout" class="breadth-readout"></div>
+                <div class="kloster-strip">
+                  <div class="kloster-head">
+                    <span class="kloster-title">Kloster Functional <span class="eq-cal">𝒦</span><sub><var>φ</var></sub>(<var>p</var>) &amp; Autonomy Gate</span>
+                    <span id="zoe-autonomy-pill" class="autonomy-pill explore">EXPLORE · Open</span>
+                  </div>
+                  <div id="zoe-kloster-phi" class="kloster-phi-group" role="group" aria-label="Kloster phi kernel">
+                    <button type="button" class="kloster-phi-btn active" data-phi="shannon" aria-pressed="true">Shannon</button>
+                    <button type="button" class="kloster-phi-btn" data-phi="gini" aria-pressed="false">Gini</button>
+                    <button type="button" class="kloster-phi-btn" data-phi="sqrt" aria-pressed="false">Sqrt</button>
+                    <button type="button" class="kloster-phi-btn" data-phi="sharp" aria-pressed="false">Sharp</button>
+                  </div>
+                  <div id="zoe-kloster-value" class="kloster-value">𝒦<sub>shannon</sub> = 0.000b · 0% of max · Readiness 0%</div>
+                  <div id="zoe-autonomy-rationale" class="kloster-rationale">Adjust τ or switch φ to evaluate room to choose vs belief sharpness.</div>
+                </div>
+                <div class="breadth-svg-wrap">
+                  <svg id="zoe-breadth-svg" class="breadth-svg" viewBox="0 0 420 185" role="img" aria-label="Fast-Map Crossover Chart"></svg>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Probability Distribution p(x) vs τ</span>
+                  <span class="muted-mono">p(x) &gt; τ survives</span>
+                </div>
+                <div id="zoe-breadth-bars" class="breadth-chart"></div>
+              </div>
+
+              <div id="zoe-breadth-synth-box" class="card breadth-synth-box" hidden></div>
+
+              <div id="zoe-breadth-list" class="breadth-list"></div>
+            </div>
+          </div>
+
+          <!-- Subview 5: Pinned Notes, Commands & Sparks -->
+          <div id="zoe-subview-notes" class="zoe-subview">
+            <div class="subview-scroll">
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Pin Note, Spark, Command, or Art</span>
+                </div>
+                <div class="notes-compose-row">
+                  <select id="zoe-note-tag" class="small-select">
+                    <option value="note">note</option>
+                    <option value="spark">spark</option>
+                    <option value="cmd">cmd</option>
+                    <option value="art">art</option>
+                  </select>
+                  <input id="zoe-note-input" class="small-input" placeholder="Pin a note, shell command, or creative spark…" />
+                  <button id="zoe-note-add" class="pill-btn zoe">Pin</button>
+                </div>
+              </div>
+              <div id="zoe-notes-list" class="notes-list"></div>
+            </div>
+          </div>
+
+          <!-- Subview 6: Poetic Resonance Live Studio -->
+          <div id="zoe-subview-resonance" class="zoe-subview">
+            <div class="subview-scroll res-scroll">
+              <!-- Top Studio Toolbar: Mode Switcher + Quick Actions -->
+              <div class="card res-topbar">
+                <div class="res-topbar-left">
+                  <div class="res-mode-tabs" role="tablist" aria-label="Reading mode">
+                    <button id="res-tab-pacer" type="button" class="res-mode-btn active">Pace / Beat-Tap</button>
+                    <button id="res-tab-mic" type="button" class="res-mode-btn">Live Mic + Voice</button>
+                  </div>
+                  <div class="res-legend-pills">
+                    <span class="res-dot-pill"><span class="res-dot novel"></span>Novel</span>
+                    <span class="res-dot-pill"><span class="res-dot sweet"></span>Sweet N400</span>
+                    <span class="res-dot-pill"><span class="res-dot chill"></span>Chill Peak</span>
+                  </div>
+                </div>
+                <div class="res-topbar-actions">
+                  <button id="res-btn-open-editor" type="button" class="pill-btn primary">✎ Paste / Write</button>
+                  <button id="res-btn-save-atelier" type="button" class="pill-btn zoe">✍ Save to Atelier</button>
+                  <button id="res-btn-export-fingerprint" type="button" class="pill-btn zoe">✦ Export Fingerprint Card</button>
+                  <button id="res-btn-toggle-chime" type="button" class="pill-btn green" title="Toggle metrical &amp; chill chimes">
+                    <svg id="res-icon-chime" class="res-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <span id="res-label-chime">Chime On</span>
+                  </button>
+                </div>
+              </div>
+              <div id="res-save-status" class="res-save-status" hidden></div>
+
+              <div class="res-grid">
+                <!-- Left Column: Transport, Stage, Inspector, Waveform -->
+                <div class="res-col-main">
+                  <!-- Presets, Atelier 1-Tap Loader & Transport -->
+                  <div class="card">
+                    <div class="res-preset-row">
+                      <label class="res-field-inline">
+                        <span class="muted-mono">Sample</span>
+                        <select id="res-preset-select" class="small-select res-grow-select" aria-label="Resonance preset">
+                          <option value="coined">1. Coined-Word Ballad</option>
+                          <option value="lyric">2. Metered Lyric Stanza</option>
+                          <option value="nocturne">3. Internal-Rhyme Nocturne</option>
+                          <option value="prose">4. Flat Prose Baseline</option>
+                        </select>
+                      </label>
+                      <label class="res-field-inline">
+                        <span class="muted-mono">Atelier</span>
+                        <select id="res-atelier-select" class="small-select res-grow-select" aria-label="Load poem from Atelier">
+                          <option value="">Load from Atelier…</option>
+                        </select>
+                      </label>
+                      <div class="res-step-btns">
+                        <button id="res-btn-prev" type="button" class="icon-btn" title="Previous word (Left Arrow)">◀</button>
+                        <button id="res-btn-next" type="button" class="icon-btn" title="Next word (Right Arrow)">▶</button>
+                        <button id="res-btn-reset" type="button" class="pill-btn">↺ Reset</button>
+                      </div>
+                    </div>
+
+                    <!-- Pacer / Beat-Tap Controls -->
+                    <div id="res-controls-pacer" class="res-transport-row">
+                      <div class="res-transport-btns">
+                        <button id="res-btn-play-pause" type="button" class="pill-btn primary">
+                          <span id="res-label-play-pause">▶ Start Live Pacer</span>
+                        </button>
+                        <button id="res-btn-tap-beat" type="button" class="pill-btn zoe res-tap-btn">
+                          ✋ Tap Beat <kbd class="res-kbd">Space</kbd>
+                        </button>
+                        <label class="ctrl-check res-inline-check">
+                          <input id="res-chk-speak" type="checkbox" />
+                          <span>Read Aloud</span>
+                        </label>
+                      </div>
+                      <div class="res-wpm-row">
+                        <label for="res-slider-wpm" class="muted-mono">Pace</label>
+                        <input id="res-slider-wpm" type="range" min="75" max="210" value="116" />
+                        <span id="res-val-wpm" class="muted-mono res-wpm-val">116 wpm</span>
+                      </div>
+                    </div>
+
+                    <!-- Live Mic + Voice Controls -->
+                    <div id="res-controls-mic" class="res-mic-panel" hidden>
+                      <div class="res-mic-row">
+                        <button id="res-btn-toggle-mic" type="button" class="pill-btn res-btn-rose">
+                          <span id="res-label-mic">🎙 Start Mic &amp; Read Aloud</span>
+                        </button>
+                        <label class="ctrl-check res-inline-check">
+                          <input id="res-chk-freespeak" type="checkbox" />
+                          <span>Unscripted Free-Speak</span>
+                        </label>
+                        <span id="res-mic-status" class="chip">Mic idle</span>
+                      </div>
+                      <p id="res-mic-notice" class="res-notice">
+                        Speak the poem aloud (or enable Free-Speak for any physical book). Even if browser speech transcription is unavailable offline, tap <kbd class="res-kbd">Space</kbd> per word while your mic drives the live waveform.
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Interactive Annotated Poem Stage & Inspector -->
+                  <div class="card res-stage-card">
+                    <div class="card-head">
+                      <div class="res-stage-titles">
+                        <div id="res-poem-title" class="res-poem-title">Coined-Word Ballad</div>
+                        <div id="res-poem-subtitle" class="res-poem-sub">Invented portmanteau words · Dorsal Subword Echo + Fast-Mapping</div>
+                      </div>
+                      <span id="res-progress-pill" class="chip">Word 1 / 26</span>
+                    </div>
+
+                    <div id="res-poem-stage" class="res-poem-stage" aria-live="polite"></div>
+
+                    <div id="res-live-transcript-bar" class="res-transcript-bar" hidden>
+                      <span class="res-ear-tag">Live Ear:</span>
+                      <span id="res-live-transcript-text" class="muted-mono">Waiting for spoken words…</span>
+                    </div>
+
+                    <!-- Active Token Inspector -->
+                    <div class="res-inspector">
+                      <div class="res-inspector-head">
+                        <div class="res-inspector-tok">
+                          <span class="muted-mono">Active</span>
+                          <strong id="res-inspect-word" class="res-inspect-word">—</strong>
+                          <span id="res-inspect-subwords" class="chip res-chip-purple">subwords</span>
+                          <span id="res-inspect-stream-badge" class="chip">Ventral Lookup</span>
+                        </div>
+                        <span id="res-inspect-chill-tag" class="chip warn" hidden>✦ Aesthetic Chill Peak</span>
+                      </div>
+
+                      <div class="res-factor-grid">
+                        <div class="res-factor-box">
+                          <div class="res-factor-lbl">Prosodic Lock</div>
+                          <div id="res-factor-meter" class="res-factor-val green">0.84</div>
+                        </div>
+                        <div class="res-factor-box">
+                          <div class="res-factor-lbl">N400 Surprisal</div>
+                          <div id="res-factor-surprisal" class="res-factor-val cyan">6.4 bits</div>
+                        </div>
+                        <div class="res-factor-box">
+                          <div class="res-factor-lbl">Fast-Map ΔH</div>
+                          <div id="res-factor-fastmap" class="res-factor-val violet">0.92</div>
+                        </div>
+                        <div class="res-factor-box">
+                          <div class="res-factor-lbl">Vocal Texture Φ</div>
+                          <div id="res-factor-voice" class="res-factor-val amber">0.68</div>
+                        </div>
+                      </div>
+
+                      <div id="res-neural-preds-row" class="res-neural-preds" hidden>
+                        <div>
+                          <span class="res-preds-lbl">LLM Top-3:</span>
+                          <span id="res-inspect-top-preds" class="muted-mono">—</span>
+                        </div>
+                        <div class="muted-mono">
+                          Entropy <span id="res-inspect-entropy-shift" class="res-preds-ent">—</span>
+                        </div>
+                      </div>
+
+                      <p id="res-inspect-narrative" class="res-narrative">
+                        Tap any word above, press Start Live Pacer, or tap Space as you read aloud to inspect each syllable.
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Live Acoustic Prosody & Cadence Waveform (Canvas2D) -->
+                  <div class="card">
+                    <div class="card-head">
+                      <span id="res-waveform-label" class="card-title">Live Prosodic Cadence &amp; Stress Envelope</span>
+                      <span id="res-cadence-readout" class="muted-mono">H_meter: 0.24 bits</span>
+                    </div>
+                    <div class="res-wave-wrap">
+                      <canvas id="res-waveform-canvas" class="res-wave-canvas"></canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column: KPIs, Bandpass KKT, 5-Node Cortical, Goldilocks, Trajectory, WebGPU -->
+                <div class="res-col-side">
+                  <!-- Live Telemetry KPIs -->
+                  <div class="res-kpi-grid">
+                    <div class="card res-kpi-card">
+                      <div class="res-kpi-lbl">Poetic Resonance R_t</div>
+                      <div class="res-kpi-num-row">
+                        <span id="res-kpi-resonance" class="res-kpi-num">0.0</span>
+                        <span class="muted-mono">/ 100</span>
+                      </div>
+                      <div class="bar-track"><div id="res-bar-resonance" class="bar-fill res-bar-res" style="width:0%"></div></div>
+                    </div>
+                    <div class="card res-kpi-card">
+                      <div class="res-kpi-lbl">Reward / Chill State</div>
+                      <div id="res-kpi-chill-state" class="res-kpi-state">Ready to Read</div>
+                      <div class="res-kpi-sub">
+                        <span class="muted-mono">Stanza Chills</span>
+                        <strong id="res-kpi-chill-count" class="amber">0</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Accessible Volume A_τ(p*) & Bandpass KKT Panel -->
+                  <div class="card res-bandpass-card">
+                    <div class="card-head">
+                      <span class="card-title">Bandpass KKT p*(x) &amp; A_τ(p*)</span>
+                      <span id="res-bandpass-phase-badge" class="chip ok">Diverge · Cap τ_max = 0.25</span>
+                    </div>
+
+                    <div class="res-bp-metrics">
+                      <div class="res-bp-stat">
+                        <div class="res-bp-lbl">Support A₀(p*)</div>
+                        <div id="res-val-a0-sparse" class="res-bp-val green">5</div>
+                      </div>
+                      <div class="res-bp-stat">
+                        <div class="res-bp-lbl">Band A_τmin</div>
+                        <div id="res-val-a-tau-band" class="res-bp-val cyan">5 (SM 3)</div>
+                      </div>
+                      <div class="res-bp-stat">
+                        <div class="res-bp-lbl">Tail Leak</div>
+                        <div id="res-val-tail-leak" class="res-bp-val amber">0%</div>
+                      </div>
+                      <div class="res-bp-stat">
+                        <div class="res-bp-lbl">K_band(p*)</div>
+                        <div id="res-val-k-band" class="res-bp-val violet">0.78</div>
+                      </div>
+                      <div class="res-bp-stat res-bp-kloster">
+                        <div class="res-bp-lbl">Kloster 𝒦_φ(p*)</div>
+                        <div id="res-val-kloster" class="res-bp-val cyan">0.000</div>
+                      </div>
+                    </div>
+
+                    <svg id="res-accessible-vol-svg" viewBox="0 0 420 144" class="res-svg-box" role="img" aria-label="Bandpass KKT p*(x) bars and Accessible Volume staircase">
+                      <line x1="28" y1="20" x2="28" y2="116" stroke="#475569" stroke-width="1.1"/>
+                      <line x1="28" y1="116" x2="196" y2="116" stroke="#475569" stroke-width="1.1"/>
+                      <line id="res-svg-tau-max-guide" x1="28" y1="68" x2="196" y2="68" stroke="#34d399" stroke-width="1.2" stroke-dasharray="3 3"/>
+                      <line id="res-svg-tau-min-guide" x1="28" y1="106" x2="196" y2="106" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+                      <g id="res-svg-candidate-bars"></g>
+                      <text x="112" y="132" fill="#94a3b8" font-size="9.5" text-anchor="middle">Top states: Blue = p*(x) · Slate = Softmax</text>
+
+                      <line x1="232" y1="20" x2="232" y2="116" stroke="#475569" stroke-width="1.1"/>
+                      <line x1="232" y1="116" x2="406" y2="116" stroke="#475569" stroke-width="1.1"/>
+                      <path id="res-svg-staircase-softmax" d="" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 3"/>
+                      <path id="res-svg-staircase-area" d="" fill="#22d3ee" fill-opacity="0.15" stroke="none"/>
+                      <path id="res-svg-staircase-bandpass" d="" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linejoin="round"/>
+                      <text x="319" y="132" fill="#94a3b8" font-size="9.5" text-anchor="middle">Staircase A_τ(p*) vs τ (∫A dτ = 1)</text>
+                    </svg>
+
+                    <div class="res-slider-grid-3">
+                      <div class="res-slider-item">
+                        <div class="res-slider-head">
+                          <label for="res-slider-alpha">Tsallis α</label>
+                          <span id="res-val-alpha" class="muted-mono">2.00</span>
+                        </div>
+                        <input id="res-slider-alpha" type="range" min="1.25" max="3.00" step="0.05" value="2.00" />
+                      </div>
+                      <div class="res-slider-item">
+                        <div class="res-slider-head">
+                          <label for="res-slider-lambda">Explore λ</label>
+                          <span id="res-val-lambda" class="muted-mono">0.80</span>
+                        </div>
+                        <input id="res-slider-lambda" type="range" min="0.20" max="2.00" step="0.05" value="0.80" />
+                      </div>
+                      <div class="res-slider-item">
+                        <div class="res-slider-head">
+                          <label for="res-slider-tau-max">Cap τ_max</label>
+                          <span id="res-val-tau-max" class="muted-mono">0.25</span>
+                        </div>
+                        <input id="res-slider-tau-max" type="range" min="0.12" max="1.00" step="0.01" value="0.25" />
+                      </div>
+                    </div>
+
+                    <div class="res-bp-footer">
+                      <label class="ctrl-check res-inline-check">
+                        <input id="res-chk-closed-loop" type="checkbox" checked />
+                        <span>Closed-Loop (Diverge → Crystallize)</span>
+                      </label>
+                      <button id="res-btn-sample-bandpass" type="button" class="pill-btn green">✦ Append p* Poetic Word</button>
+                    </div>
+                  </div>
+
+                  <!-- 5-Node Cortical & Subcortical Strip -->
+                  <div class="card">
+                    <div class="card-head">
+                      <span class="card-title">Live Cortical &amp; Subcortical Strip</span>
+                      <span class="muted-mono">Word-by-word</span>
+                    </div>
+                    <div class="res-brain-grid">
+                      <div id="res-node-auditory" class="brain-node">
+                        <div class="res-node-name green">STG</div>
+                        <div class="res-node-sub">Prosody</div>
+                        <div id="res-pct-auditory" class="res-node-pct">0%</div>
+                      </div>
+                      <div id="res-node-dorsal" class="brain-node">
+                        <div class="res-node-name violet">Dorsal</div>
+                        <div class="res-node-sub">Subvocal</div>
+                        <div id="res-pct-dorsal" class="res-node-pct">0%</div>
+                      </div>
+                      <div id="res-node-n400" class="brain-node">
+                        <div class="res-node-name cyan">N400</div>
+                        <div class="res-node-sub">Surprisal</div>
+                        <div id="res-pct-n400" class="res-node-pct">0%</div>
+                      </div>
+                      <div id="res-node-dmn" class="brain-node">
+                        <div class="res-node-name indigo">PFC+DMN</div>
+                        <div class="res-node-sub">Fast-Map</div>
+                        <div id="res-pct-dmn" class="res-node-pct">0%</div>
+                      </div>
+                      <div id="res-node-nacc" class="brain-node">
+                        <div class="res-node-name amber">NAcc</div>
+                        <div class="res-node-sub">Chills</div>
+                        <div id="res-pct-nacc" class="res-node-pct">0%</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Live Goldilocks Inverted-U N400 Curve -->
+                  <div class="card">
+                    <div class="card-head">
+                      <span class="card-title">Goldilocks Inverted-U N400 Curve</span>
+                      <span id="res-goldilocks-zone-label" class="muted-mono">Sweet Spot S* = 6.8b</span>
+                    </div>
+                    <svg id="res-goldilocks-svg" viewBox="0 0 420 156" class="res-svg-box" role="img" aria-label="Goldilocks N400 inverted-U curve">
+                      <line x1="42" y1="24" x2="398" y2="24" stroke="#1e293b" stroke-width="1" stroke-dasharray="2 4"/>
+                      <line x1="42" y1="74" x2="398" y2="74" stroke="#1e293b" stroke-width="1" stroke-dasharray="2 4"/>
+                      <path d="M 42 16 L 42 124 L 398 124" fill="none" stroke="#475569" stroke-width="1.2"/>
+                      <path id="res-svg-curve-silent" d="" fill="none" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3"/>
+                      <path id="res-svg-curve-spoken" d="" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/>
+                      <line id="res-svg-sweet-line" x1="162" y1="18" x2="162" y2="124" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.55"/>
+                      <circle id="res-svg-word-dot" cx="42" cy="124" r="6" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+                      <text x="56" y="140" fill="#94a3b8" font-size="10" text-anchor="middle">Cliché</text>
+                      <text id="res-svg-sweet-label" x="162" y="140" fill="#93c5fd" font-size="10" text-anchor="middle">S*</text>
+                      <text x="358" y="140" fill="#94a3b8" font-size="10" text-anchor="middle">Word Salad</text>
+                      <text x="34" y="28" fill="#94a3b8" font-size="10" text-anchor="end">Peak</text>
+                      <text x="34" y="124" fill="#94a3b8" font-size="10" text-anchor="end">0</text>
+                    </svg>
+                    <div class="res-slider-grid-2">
+                      <div class="res-slider-item">
+                        <div class="res-slider-head">
+                          <label for="res-slider-sweet-spot">Listener S* Tolerance</label>
+                          <span id="res-val-sweet-spot" class="muted-mono">6.8b</span>
+                        </div>
+                        <input id="res-slider-sweet-spot" type="range" min="3.5" max="18.0" step="0.1" value="6.8" />
+                      </div>
+                      <div class="res-slider-item">
+                        <div class="res-slider-head">
+                          <label for="res-slider-voice-gain">Spoken Rewiring γ</label>
+                          <span id="res-val-voice-gain" class="muted-mono">0.50</span>
+                        </div>
+                        <input id="res-slider-voice-gain" type="range" min="0.0" max="1.0" step="0.05" value="0.50" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pure Canvas2D Word-by-Word Trajectory Chart -->
+                  <div class="card">
+                    <div class="card-head">
+                      <span class="card-title">Resonance R_t &amp; N400 S_t Trajectory</span>
+                      <span class="muted-mono">Blue = R_t · Purple = S_t (Tap token)</span>
+                    </div>
+                    <div class="res-traj-wrap">
+                      <canvas id="res-trajectory-canvas" class="res-traj-canvas"></canvas>
+                    </div>
+                  </div>
+
+                  <!-- Optional On-Demand WebGPU / WASM Neural Logits Card -->
+                  <div class="card res-neural-card">
+                    <div class="card-head">
+                      <span class="card-title">On-Demand Browser Neural Logits</span>
+                      <span id="res-webgpu-cap-badge" class="chip">Checking GPU…</span>
+                    </div>
+                    <div class="res-neural-status-row">
+                      <span id="res-neural-status-pill" class="chip warn">Heuristic Mode (Offline-Ready)</span>
+                    </div>
+                    <p id="res-neural-substatus" class="res-notice">
+                      Optional: downloads a browser causal LM via WebGPU/WASM only when you tap Load below. Heuristic + Bandpass KKT works 100% offline.
+                    </p>
+                    <div class="res-neural-controls">
+                      <select id="res-neural-model-select" class="small-select res-grow-select" aria-label="Local neural language model">
+                        <option value="onnx-community/SmolLM2-135M-ONNX">SmolLM2-135M Base (~118MB)</option>
+                        <option value="HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M Instruct (~118MB)</option>
+                        <option value="Xenova/gpt2">GPT-2 Base 124M (~125MB)</option>
+                      </select>
+                      <select id="res-neural-device-select" class="small-select" aria-label="Inference backend">
+                        <option value="auto">Auto (WebGPU → WASM)</option>
+                        <option value="webgpu">WebGPU (q4f16/q4)</option>
+                        <option value="wasm">WASM CPU (q8)</option>
+                      </select>
+                      <button id="res-btn-load-neural" type="button" class="pill-btn primary">
+                        <span id="res-label-load-neural">⚡ Load WebGPU Neural Model</span>
+                      </button>
+                    </div>
+                    <div id="res-neural-progress-wrap" class="res-progress-wrap" hidden>
+                      <div class="res-progress-head">
+                        <span id="res-neural-progress-text" class="muted-mono">Initializing…</span>
+                        <span id="res-neural-progress-pct" class="muted-mono">0%</span>
+                      </div>
+                      <div class="bar-track"><div id="res-neural-progress-bar" class="bar-fill" style="width:0%"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subview 7: Flow Studio · Multi-Shot Storyboard, Animatic & Hybrid Veo/Open-Weights Director -->
+          <div id="zoe-subview-flow" class="zoe-subview">
+            <div class="subview-scroll flow-scroll">
+              <!-- Director Controls Card -->
+              <div class="card flow-controls-card">
+                <div class="card-head">
+                  <span class="card-title">🎬 Flow Director · Hybrid Cinema Studio</span>
+                  <span id="flow-status-badge" class="chip ok">SIMD + Hybrid Ready</span>
+                </div>
+                <div class="flow-controls-body">
+                  <input id="flow-prompt" class="small-input" placeholder="Direct a multi-shot character scene, dialogue beat, or kinetic visual sequence…" autocomplete="off" />
+                  <div class="flow-controls-row">
+                    <label class="ctrl-item">
+                      Scene
+                      <select id="flow-preset-select" class="small-select" aria-label="Flow scene preset">
+                        <option value="neon_monologue">1. Neon Rain Monologue</option>
+                        <option value="cyber_atelier">2. Cyber Atelier Midnight</option>
+                        <option value="desert_horizon">3. Solar Desert Horizon</option>
+                      </select>
+                    </label>
+                    <label class="ctrl-item">
+                      Shots
+                      <select id="flow-shots-select" class="small-select" aria-label="Shot count">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4" selected>4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                      </select>
+                    </label>
+                    <label class="ctrl-item">
+                      Backend
+                      <select id="flow-backend-select" class="small-select" aria-label="Video generation backend">
+                        <option value="hybrid" selected>Hybrid (Flow + Open-Weights)</option>
+                        <option value="google_flow">Google Flow / Veo</option>
+                        <option value="open_weights">Open-Weights Worker</option>
+                      </select>
+                    </label>
+                    <label class="ctrl-item">
+                      Frame
+                      <select id="flow-aspect-select" class="small-select" aria-label="Aspect ratio">
+                        <option value="9:16" selected>9:16</option>
+                        <option value="16:9">16:9</option>
+                        <option value="1:1">1:1</option>
+                      </select>
+                    </label>
+                    <label class="ctrl-item">
+                      Keyframe
+                      <select id="flow-keyframe-select" class="small-select" aria-label="Character anchor keyframe">
+                        <option value="">Auto Character Keyframe</option>
+                      </select>
+                    </label>
+                    <label class="ctrl-item">
+                      Director
+                      <select id="flow-mode-select" class="small-select" aria-label="Storyboard planner mode">
+                        <option value="auto" selected>Auto</option>
+                        <option value="gemini">Gemini</option>
+                        <option value="local">Local</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="flow-btn-row">
+                    <button id="flow-btn-generate" type="button" class="pill-btn zoe">◈ Direct Storyboard</button>
+                    <button id="flow-btn-play" type="button" class="pill-btn primary">▶ Play Animatic</button>
+                    <button id="flow-btn-export" type="button" class="pill-btn green">✦ Render Animatic &amp; Specs</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flow-grid">
+                <!-- Live Viewfinder & Telemetry Card -->
+                <div class="card flow-viewfinder-card">
+                  <div class="card-head">
+                    <span class="card-title">Live Cinema Viewfinder</span>
+                    <div class="flow-telemetry-pills">
+                      <span id="flow-active-shot-pill" class="chip">Shot 1 / 4</span>
+                      <span id="flow-metric-continuity" class="chip ok">NEON INT8 --%</span>
+                      <span id="flow-metric-kloster" class="chip">A_τ -- · 𝒦 --</span>
+                    </div>
+                  </div>
+                  <div class="flow-viewfinder-wrap">
+                    <canvas id="flow-viewfinder-canvas" width="360" height="420"></canvas>
+                  </div>
+                  <div class="flow-stage-caption">
+                    <div id="flow-active-dialogue" class="flow-dialogue-line">—</div>
+                    <div id="flow-active-camera" class="muted-mono">Camera &amp; Lighting Rig</div>
+                  </div>
+                </div>
+
+                <!-- Shot Timeline, JSON Spec Inspector & Saved Storyboards Column -->
+                <div class="flow-side-col">
+                  <div class="card">
+                    <div class="card-head">
+                      <span class="card-title">Shot Continuity Timeline</span>
+                      <span class="muted-mono">Tap beat to inspect</span>
+                    </div>
+                    <div id="flow-shot-list" class="flow-shot-list" role="listbox" aria-label="Storyboard shots"></div>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-head">
+                      <span class="card-title">Veo &amp; Open-Weights Spec Inspector</span>
+                      <button id="flow-btn-copy-spec" type="button" class="pill-btn primary">📋 Copy JSON</button>
+                    </div>
+                    <pre id="flow-spec-preview" class="flow-spec-preview">{}</pre>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-head">
+                      <span class="card-title">Saved Storyboards</span>
+                      <span class="muted-mono">VM + Local</span>
+                    </div>
+                    <div id="flow-saved-list" class="flow-saved-list"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ablation & NextOS Hardware Cockpit View -->
+      <section id="view-ablation" class="view">
+        <div class="ablate-scroll">
+          <!-- Live Telemetry Cockpit -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">NextOS Hardware Cockpit</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span id="ablate-uptime" style="font-family:var(--mono);font-size:11px;color:var(--muted);">--</span>
+                <a id="btn-download-apk" class="pill-btn zoe" href="/download/ZoeAZA.apk" download="ZoeAZA.apk">⬇ APK v2.5</a>
+                <button id="btn-gui-toggle" class="pill-btn green">GUI: --</button>
+              </div>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">RAM / OS PSS</div>
+                <div id="m-ram" class="metric-val">-- / -- MiB</div>
+                <div id="m-pss" class="metric-sub">OS PSS: -- MiB</div>
+                <div class="bar-track"><div id="bar-ram" class="bar-fill" style="width:0%"></div></div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">ZRAM Compression</div>
+                <div id="m-zram" class="metric-val">--</div>
+                <div id="m-zram-sub" class="metric-sub">ratio --</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Root Disk /</div>
+                <div id="m-disk" class="metric-val">-- / -- GiB</div>
+                <div id="m-disk-sub" class="metric-sub">--% used</div>
+                <div class="bar-track"><div id="bar-disk" class="bar-fill" style="width:0%"></div></div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Load &amp; Hygiene</div>
+                <div id="m-load" class="metric-val">--</div>
+                <div id="m-svc" class="metric-sub">svc -- | fail -- | z --</div>
+              </div>
+            </div>
+            <div id="tuning-row" class="tuning-row"></div>
+          </div>
+
+          <!-- Silicon Peace Treaty · Bidirectional Phone <-> VM Symbiosis -->
+          <div id="symbiosis-card" class="card symbiosis-card">
+            <div class="card-head">
+              <span class="card-title">Silicon Peace Treaty · Symbiosis</span>
+              <span id="symbiosis-regime-badge" class="symbiosis-regime-badge balanced_treaty">Balanced Treaty</span>
+            </div>
+            <div id="symbiosis-treaty-title" class="symbiosis-treaty-title">The Pocket Detente · Negotiating Phone ↔ VM Budget</div>
+            <p id="symbiosis-dispatch" class="symbiosis-dispatch">Reading Android 16 host telemetry, WebGPU adapter, and NextOS VM state…</p>
+            <div class="metrics-grid symbiosis-grid">
+              <div class="metric-box">
+                <div class="metric-label">Host Battery &amp; Thermal</div>
+                <div id="symbiosis-bat" class="metric-val">--%</div>
+                <div id="symbiosis-therm" class="metric-sub">thermal --</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Host RAM &amp; Radio</div>
+                <div id="symbiosis-ram" class="metric-val">-- / -- MiB</div>
+                <div id="symbiosis-net" class="metric-sub">net --</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">WebGPU &amp; Neural Policy</div>
+                <div id="symbiosis-gpu" class="metric-val">Checking…</div>
+                <div id="symbiosis-neural" class="metric-sub">policy --</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Adaptive Budget &amp; 𝒦_φ</div>
+                <div id="symbiosis-budget" class="metric-val">4s · 30fps</div>
+                <div id="symbiosis-kloster" class="metric-sub">A_τ -- · 𝒦 --</div>
+              </div>
+            </div>
+            <div id="symbiosis-directives" class="tuning-row"></div>
+            <div class="symbiosis-actions">
+              <button id="btn-symbiosis-truce" type="button" class="pill-btn green">⚡ Refresh Treaty</button>
+              <button id="btn-symbiosis-cage" type="button" class="pill-btn primary">🧪 Run Recommended Cage</button>
+              <button id="btn-symbiosis-scan" type="button" class="pill-btn">🧹 Scan Storage Hygiene</button>
+              <button id="btn-symbiosis-treaty" type="button" class="pill-btn zoe">📜 Read Peace Treaty</button>
+            </div>
+          </div>
+
+          <!-- On-Device Hardware Gauntlet & Live Report-Back -->
+          <div id="selftest-card" class="card selftest-card">
+            <div class="card-head">
+              <span class="card-title">🧪 Hardware Gauntlet</span>
+              <div class="selftest-badges">
+                <span id="selftest-summary-badge" class="chip">IDLE</span>
+                <span id="selftest-sync-badge" class="chip">Local</span>
+              </div>
+            </div>
+            <div class="selftest-controls">
+              <button id="btn-selftest-run" type="button" class="pill-btn green">🧪 Run Hardware Gauntlet</button>
+              <label class="ctrl-check selftest-mic-toggle">
+                <input id="chk-selftest-mic" type="checkbox" checked />
+                <span>Include Mic Probe</span>
+              </label>
+            </div>
+            <div id="selftest-results" class="selftest-list" aria-live="polite"></div>
+          </div>
+
+          <!-- Ablation & Benchmark Controls + Live Stream -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Ablation &amp; Benchmark Suite</span>
+              <div style="display:flex;gap:5px;">
+                <span id="cnt-pass" class="chip ok">PASS 0</span>
+                <span id="cnt-warn" class="chip warn">WARN 0</span>
+                <span id="cnt-hole" class="chip hole">HOLE 0</span>
+              </div>
+            </div>
+            <div class="action-grid" style="margin-bottom:9px;">
+              <button id="btn-run-ablate" class="action-btn primary">▶ Run Ablation</button>
+              <button id="btn-run-optimize" class="action-btn">⚙ Optimize HW</button>
+              <button id="btn-run-ablate-flow" class="action-btn">🎬 Ablate Flow</button>
+              <button id="btn-run-pixel-bench" class="action-btn">📱 Pixel Tensor</button>
+              <button id="btn-run-evolve" class="action-btn">🧬 Self-Evolve</button>
+              <button id="btn-run-bench-vs" class="action-btn">⚔ Full vs Cage</button>
+              <button id="btn-run-bench" class="action-btn">⚡ ARM64 Bench</button>
+              <button id="btn-run-update-check" class="action-btn">↻ Update Check</button>
+              <button id="btn-run-trim" class="action-btn">🧹 Trim Hygiene</button>
+              <button id="btn-run-radar" class="action-btn">📡 eBPF/PSI Radar</button>
+              <button id="btn-run-autopilot" class="action-btn">🔋 Watt Autopilot</button>
+              <button id="btn-run-simd" class="action-btn">🧮 SIMD Bench</button>
+              <button id="btn-stop-ablate" class="action-btn stop">■ Stop</button>
+            </div>
+            <div id="ablate-log" class="ablate-log">Tap "▶ Run Ablation" to stream nextos ablate live with PASS / WARN / HOLE checks.</div>
+          </div>
+
+          <!-- Older-Hardware Cgroup Cage Runner -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Older-Hardware Cgroup Cage</span>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">nextos cage</span>
+            </div>
+            <div class="cage-row">
+              <label class="small-label">
+                RAM Limit (MiB)
+                <input id="cage-ram" class="small-input" type="number" min="16" max="2048" value="64" />
+              </label>
+              <label class="small-label">
+                CPU Quota (%)
+                <input id="cage-cpu" class="small-input" type="number" min="5" max="400" value="35" />
+              </label>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="cage-cmd" class="small-input" value="python3 -c 'print(sum(range(2_000_000)))'" placeholder="Command to run in cage…" />
+              <button id="btn-run-cage" class="pill-btn green">Run Cage</button>
+            </div>
+          </div>
+
+          <!-- Top Processes -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Top Processes by RSS</span>
+              <button id="btn-open-demo" class="pill-btn primary">Launch 60fps Demo</button>
+            </div>
+            <div id="proc-list" class="proc-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- New Session Launcher Modal -->
+  <div id="new-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <strong style="font-size:14px;">Launch Session</strong>
+        <button id="modal-close" class="icon-btn">✕</button>
+      </div>
+      <button class="sheet-btn" data-launch="shell">
+        <span>&gt;_ Lean Bash Shell</span>
+        <small>droid@debian /home/droid</small>
+      </button>
+      <button class="sheet-btn" data-launch="antigravity">
+        <span style="color:#a5b4fc;">✦ Antigravity CLI (New)</span>
+        <small>agy</small>
+      </button>
+      <button class="sheet-btn" data-launch="antigravity-continue">
+        <span style="color:#a5b4fc;">↻ Antigravity CLI (Continue)</span>
+        <small>agy -c</small>
+      </button>
+      <button class="sheet-btn" data-launch="zoe-pty">
+        <span style="color:#e9d5ff;">◉ Creative Intelligence (Zoe) Live PTY</span>
+        <small>agy -i Zoe</small>
+      </button>
+      <button class="sheet-btn" data-launch="ablation">
+        <span style="color:#6ee7b7;">◈ Ablation Shell</span>
+        <small>nextos ablate</small>
+      </button>
+      <button class="sheet-btn" data-launch="demo">
+        <span style="color:#38bdf8;">★ NextOS 60 FPS Demoscene</span>
+        <small>nextos demo</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- Embedded Zine Chapbook Preview Modal -->
+  <div id="zoe-zine-modal" class="modal-backdrop">
+    <div class="modal-sheet zine-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:14px;color:#e9d5ff;">NextOS Daily Chapbook (/zine)</strong>
+        <div style="display:flex;gap:6px;">
+          <a class="pill-btn primary" href="/zine" target="_blank" rel="noopener">Open Tab ↗</a>
+          <button id="zoe-zine-close" class="icon-btn">✕</button>
+        </div>
+      </div>
+      <iframe id="zoe-zine-frame" class="zine-frame" title="Compiled Poetry Zine"></iframe>
+    </div>
+  </div>
+
+  <!-- Custom Poem Editor Modal (Poetic Resonance Studio) -->
+  <div id="res-editor-modal" class="modal-backdrop">
+    <div class="modal-sheet res-editor-sheet">
+      <div class="res-editor-head">
+        <div>
+          <strong style="font-size:14px;color:#f5d0fe;">Load Your Own Poem or Coined Stanza</strong>
+          <div class="muted-mono">Paste verse or coin new words to track N400 surprisal &amp; Bandpass p*</div>
+        </div>
+        <button id="res-btn-close-editor" type="button" class="icon-btn" aria-label="Close editor">✕</button>
+      </div>
+      <div class="res-editor-fields">
+        <label class="small-label">
+          Poem Title
+          <input id="res-input-custom-title" type="text" class="small-input" value="My Custom Stanza" />
+        </label>
+        <label class="small-label">
+          Poem Lines
+          <textarea id="res-input-custom-body" rows="7" class="poem-textarea" placeholder="Write or paste lines of poetry here…"></textarea>
+        </label>
+      </div>
+      <div class="res-editor-actions">
+        <button id="res-btn-cancel-editor" type="button" class="pill-btn">Cancel</button>
+        <button id="res-btn-apply-custom-poem" type="button" class="pill-btn primary">Load Onto Live Stage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poetic Fingerprint Card Export Modal -->
+  <div id="res-fingerprint-modal" class="modal-backdrop">
+    <div class="modal-sheet res-fingerprint-sheet">
+      <div class="res-editor-head">
+        <div>
+          <strong style="font-size:14px;color:#f5d0fe;">✦ Poetic Fingerprint Card</strong>
+          <div id="res-fingerprint-meta" class="muted-mono">800×520 Dark AMOLED SVG</div>
+        </div>
+        <button id="res-fingerprint-close" type="button" class="icon-btn" aria-label="Close fingerprint preview">✕</button>
+      </div>
+      <div id="res-fingerprint-preview" class="res-fingerprint-preview"></div>
+      <div class="res-editor-actions">
+        <a id="res-fingerprint-download" class="pill-btn primary" download="poetic-fingerprint.svg" href="#">⬇ Download SVG</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Silicon Peace Treaty Modal -->
+  <div id="symbiosis-treaty-modal" class="modal-backdrop">
+    <div class="modal-sheet symbiosis-sheet">
+      <div class="res-editor-head">
+        <div>
+          <strong id="symbiosis-modal-title" style="font-size:14px;color:#a5f3fc;">📜 The Silicon Peace Treaty</strong>
+          <div id="symbiosis-modal-meta" class="muted-mono">Phone ↔ Zoe · AZA Bidirectional Symbiosis</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="symbiosis-modal-regime" class="symbiosis-regime-badge balanced_treaty">Balanced Treaty</span>
+          <button id="symbiosis-treaty-close" type="button" class="icon-btn" aria-label="Close treaty">✕</button>
+        </div>
+      </div>
+      <div id="symbiosis-treaty-body" class="symbiosis-treaty-body"></div>
+      <pre id="symbiosis-treaty-md" class="symbiosis-treaty-md"></pre>
+      <div class="res-editor-actions" style="flex-wrap:wrap;">
+        <button id="btn-symbiosis-modal-scan" type="button" class="pill-btn">🧹 Refresh + Hygiene Scan</button>
+        <button id="btn-symbiosis-copy-md" type="button" class="pill-btn primary">📋 Copy Markdown</button>
+        <button id="btn-symbiosis-modal-close" type="button" class="pill-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow Animatic & Specs Export Modal -->
+  <div id="flow-export-modal" class="modal-backdrop">
+    <div class="modal-sheet flow-export-sheet">
+      <div class="res-editor-head">
+        <div>
+          <strong style="font-size:14px;color:#67e8f9;">✦ Flow Animatic &amp; Hybrid Specs</strong>
+          <div id="flow-export-meta" class="muted-mono">540×960 Dark AMOLED Storyboard SVG</div>
+        </div>
+        <button id="flow-export-close" type="button" class="icon-btn" aria-label="Close Flow animatic export">✕</button>
+      </div>
+      <div id="flow-export-preview" class="flow-export-preview"></div>
+      <div class="res-editor-actions">
+        <a id="flow-export-download" class="pill-btn primary" download="flow-animatic.svg" href="#">⬇ Download Animatic SVG</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="aza-toast-host" class="aza-toast-host" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/vendor/xterm.min.js"></script>
+  <script src="/vendor/addon-fit.min.js"></script>
+  <script src="/creative_studio.js"></script>
+  <script src="/resonance_studio.js"></script>
+  <script src="/flow_studio.js"></script>
+  <script src="/selftest.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

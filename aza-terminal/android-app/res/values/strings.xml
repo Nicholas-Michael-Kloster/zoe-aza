@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zoe · AZA</string>
+    <string name="shortcut_resonance_short">♪ Resonance</string>
+    <string name="shortcut_resonance_long">♪ Poetic Resonance</string>
+    <string name="shortcut_breadth_short">◈ A_τ</string>
+    <string name="shortcut_breadth_long">◈ Creative Breadth A_τ</string>
+    <string name="shortcut_antigravity_short">✦ Antigravity</string>
+    <string name="shortcut_antigravity_long">✦ Antigravity CLI</string>
+    <string name="shortcut_shell_short">&gt;_ Shell</string>
+    <string name="shortcut_shell_long">&gt;_ Lean Bash Shell</string>
+</resources>

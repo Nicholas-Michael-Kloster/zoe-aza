@@ -1,0 +1,19 @@
+{
+  "name": "Creative Intelligence (Zoe) · AZA Terminal",
+  "short_name": "Zoe · AZA",
+  "description": "Lean, Creative, and Alive: Creative Intelligence (Zoe) Studio, Poetic Resonance Live Studio, Poetry Atelier, Pocket Demoscene Lab, Antigravity & NextOS Ablation Cockpit",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a0f",
+  "theme_color": "#0b111b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Private personal archives, signing keys, and binary build artifacts (NEVER commit)
+poems/
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+*.apk
+*.idsig
+*.tar.gz
+*.tgz
+*.zip
+*.so
+*.o
+*.class
+*.dex
+
+# Android SDK & build intermediates
+aza-terminal/android-app/.sdk/
+aza-terminal/android-app/build/
+aza-terminal/dist/
+
+# Runtime state & caches
+aza-terminal/data/pixel_host_state.json
+aza-terminal/data/selftest_reports.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.DS_Store
